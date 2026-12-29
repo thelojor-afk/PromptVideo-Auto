@@ -64,6 +64,11 @@ jobs:
           TTS_VOICE: id-ID-ArdiNeural
         run: python generate.py
 
+      - name: Upload video to YouTube (private test)
+        env:
+          YOUTUBE_OAUTH_JSON: ${{ secrets.YOUTUBE_OAUTH_JSON }}
+        run: python upload_youtube.py
+
       - name: Upload MP4 artifact
         uses: actions/upload-artifact@v4
         with:
