@@ -87,7 +87,7 @@ def make_music(path):
 
 async def main():
     now = dt.datetime.now(dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=7)))
-    slot = int(os.getenv("VIDEO_SLOT", "0")) % 4
+    slot = (int(os.getenv("VIDEO_SLOT", "1")) - 1) % 4
     topic_index = (now.timetuple().tm_yday + slot) % len(TOPICS)
     title, narration, captions = TOPICS[topic_index]
     voice = os.getenv("TTS_VOICE", "id-ID-ArdiNeural")
