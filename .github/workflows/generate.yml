@@ -1,0 +1,73 @@
+name: PromptVideo Auto
+
+on:
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "Nomor video (1-4)"
+        required: false
+        default: "1"
+  schedule:
+    # WIB: 06:00, 12:00, 16:00, 19:00 (UTC: 23:00, 05:00, 09:00, 12:00)
+    - cron: "0 23,5,9,12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promptvideo-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Choose daily slot
+        id: slot
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "value=${{ inputs.slot }}" >> "$GITHUB_OUTPUT"
+          else
+            HOUR=$(date -u +%H)
+            case "$HOUR" in
+              23) VALUE=1 ;;
+              05) VALUE=2 ;;
+              09) VALUE=3 ;;
+              12) VALUE=4 ;;
+              *) VALUE=1 ;;
+            esac
+            echo "value=$VALUE" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Render 20-second video
+        env:
+          VIDEO_SLOT: ${{ steps.slot.outputs.value }}
+          TTS_VOICE: id-ID-ArdiNeural
+        run: python generate.py
+
+      - name: Upload MP4 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: promptvideo-${{ github.run_number }}
+          path: output/*.mp4
+          if-no-files-found: error
+          retention-days: 1
