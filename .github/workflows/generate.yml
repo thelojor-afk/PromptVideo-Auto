@@ -72,6 +72,7 @@ jobs:
         run: python upload_youtube.py
 
       - name: Upload MP4 artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: promptvideo-${{ github.run_number }}
