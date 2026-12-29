@@ -1,6 +1,6 @@
 # Persiapan API Publikasi Otomatis
 
-Status: rancangan integrasi. Belum ada token akun yang disimpan dan belum ada video yang dipublikasikan.
+Status: uploader YouTube terhubung ke workflow. Upload awal diatur sebagai Private untuk pengujian; keberhasilan tetap menunggu workflow dijalankan dengan GitHub Secret yang valid.
 
 ## Prinsip keamanan
 - Jangan pernah menaruh API key, client secret, access token, refresh token, atau file OAuth JSON di source code.
@@ -12,11 +12,9 @@ Status: rancangan integrasi. Belum ada token akun yang disimpan dan belum ada vi
 ## 1. YouTube Shorts (prioritas pertama)
 Gunakan YouTube Data API v3 videos.insert dengan OAuth 2.0 dan scope https://www.googleapis.com/auth/youtube.upload.
 Buat project di Google Cloud Console, aktifkan YouTube Data API v3, buat OAuth Client ID, lalu lakukan OAuth consent dengan akun/channel yang akan digunakan. Upload video memakai resumable upload.
-GitHub Actions secrets:
-- YOUTUBE_CLIENT_ID
-- YOUTUBE_CLIENT_SECRET
-- YOUTUBE_REFRESH_TOKEN
-API key saja tidak cukup untuk mengunggah video; OAuth diperlukan.
+GitHub Actions Secret tunggal:
+- `YOUTUBE_OAUTH_JSON` berisi JSON dengan field `client_id`, `client_secret`, `refresh_token`, dan opsional `token_uri`.
+Workflow membaca secret ini dan menjalankan `upload_youtube.py`. Upload pertama disetel `private` agar tidak langsung terbit ke publik. API key saja tidak cukup untuk mengunggah video; OAuth diperlukan.
 Dokumentasi: https://developers.google.com/youtube/v3/docs/videos/insert
 Panduan upload: https://developers.google.com/youtube/v3/guides/uploading_a_video
 OAuth: https://developers.google.com/youtube/v3/guides/authentication
